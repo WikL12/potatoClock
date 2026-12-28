@@ -5,6 +5,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createReminderScheduler } from "./reminder-scheduler.mjs";
+import { createDatabase } from "./database.mjs";
 
 const appRoot = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const host = process.env.SHUSHI_HOST || "127.0.0.1";
@@ -71,6 +72,7 @@ const scheduler = createReminderScheduler({
   notify: showMacNotification
 });
 await scheduler.load();
+const database = createDatabase(join(dataRoot, "shushi.sqlite"));
 
 function sendJson(response, status, payload) {
   response.writeHead(status, {
@@ -97,9 +99,21 @@ async function handleApi(request, response, url) {
       ok: true,
       capabilities: {
         localMacNotifications: process.platform === "darwin",
-        persistentScheduling: true
+        persistentScheduling: true,
+        database: true
       }
     });
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/bootstrap") {
+    sendJson(response, 200, { ok: true, ...database.getState() });
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/sync") {
+    const snapshot = await readJson(request);
+    sendJson(response, 200, { ok: true, ...database.sync(snapshot) });
     return;
   }
 
@@ -203,6 +217,7 @@ server.listen(port, host, () => {
 
 function shutdown() {
   clearInterval(reminderTimer);
+  database.close();
   server.close(() => process.exit(0));
 }
 

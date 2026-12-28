@@ -1,16 +1,16 @@
 {
   "name": "potatoclock",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "熟时：一个可调整时长、带云朵呼吸练习的个人番茄钟 PWA。",
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node server.mjs",
-    "test": "node --test test/*.test.mjs"
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "dev": "node --disable-warning=ExperimentalWarning server.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.5"
   }
 }
 
