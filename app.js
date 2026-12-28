@@ -46,7 +46,8 @@
       running: false,
       startedAt: null,
       endsAt: null,
-      recorded: false
+      recorded: false,
+      localReminderArmed: false
     };
   }
 
@@ -93,7 +94,8 @@
           running: Boolean(timer.running && timer.endsAt),
           startedAt: timer.startedAt || null,
           endsAt: timer.endsAt || null,
-          recorded: Boolean(timer.recorded)
+          recorded: Boolean(timer.recorded),
+          localReminderArmed: Boolean(timer.localReminderArmed)
         },
         task: typeof parsed.task === "string" ? parsed.task : "",
         history: Array.isArray(parsed.history) ? parsed.history : [],
@@ -119,6 +121,7 @@
   let lastRenderedSecond = -1;
   let renderedClockMode = null;
   let lastBreathCue = "";
+  let localReminderService = { checked: false, available: false };
 
   const refs = {
     clock: $("tomatoClock"),
@@ -574,6 +577,109 @@
     });
   }
 
+  async function localReminderApi(path, options = {}) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3_000);
+    try {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options.headers
+        },
+        cache: "no-store",
+        signal: controller.signal
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.error || `本机提醒服务返回 ${response.status}`);
+      }
+      return payload;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function detectLocalReminderService() {
+    try {
+      const health = await localReminderApi("/api/health");
+      localReminderService = {
+        checked: true,
+        available: Boolean(health.capabilities?.localMacNotifications)
+      };
+    } catch {
+      localReminderService = { checked: true, available: false };
+    }
+    renderNotificationUI();
+    if (localReminderService.available && data.timer.running) {
+      await syncCurrentReminder();
+    }
+  }
+
+  function reminderContent(timer = data.timer) {
+    if (timer.mode === "focus") {
+      return {
+        title: "熟时 · 专注结束",
+        body: "这一轮专注已经结束，起来休息一下吧。"
+      };
+    }
+    return {
+      title: "熟时 · 休息结束",
+      body: "休息好了，准备好再开始下一轮。"
+    };
+  }
+
+  function shouldHaveSystemReminder(timer = data.timer) {
+    if (!timer.running) return false;
+    return timer.mode === "focus"
+      ? data.settings.remindOnFocusEnd
+      : data.settings.remindOnBreakEnd;
+  }
+
+  async function armTimerReminder(timer = data.timer) {
+    if (!localReminderService.available || !shouldHaveSystemReminder(timer)) return false;
+    if (!Number.isFinite(timer.endsAt) || timer.endsAt <= Date.now()) return false;
+    const content = reminderContent(timer);
+    try {
+      await localReminderApi(`/api/reminders/${encodeURIComponent(timer.id)}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          dueAt: timer.endsAt,
+          ...content
+        })
+      });
+      timer.localReminderArmed = true;
+      saveData();
+      return true;
+    } catch (error) {
+      console.warn("无法布置本机系统提醒。", error);
+      timer.localReminderArmed = false;
+      saveData();
+      return false;
+    }
+  }
+
+  async function cancelTimerReminder(timer = data.timer) {
+    if (!timer?.id) return;
+    try {
+      if (localReminderService.available) {
+        await localReminderApi(`/api/reminders/${encodeURIComponent(timer.id)}`, {
+          method: "DELETE"
+        });
+      }
+    } catch (error) {
+      console.warn("取消本机系统提醒失败。", error);
+    }
+    timer.localReminderArmed = false;
+    saveData();
+  }
+
+  async function syncCurrentReminder() {
+    if (shouldHaveSystemReminder(data.timer)) return armTimerReminder(data.timer);
+    await cancelTimerReminder(data.timer);
+    return false;
+  }
+
   async function showSystemNotification(title, body, tag = "shushi-test") {
     if (!("Notification" in window) || Notification.permission !== "granted") return false;
     const options = {
@@ -612,6 +718,16 @@
     refs.armedDot.classList.remove("warn", "off");
     refs.notificationStatus.style.color = "";
 
+    if (localReminderService.available) {
+      refs.reminderCopy.innerHTML = "Mac 系统提醒已就绪 · <strong>关闭窗口也会提示</strong>";
+      refs.notificationStatus.textContent = "后台可提醒";
+      refs.notificationDetail.textContent = "由本机后台服务调度 · 到期显示 macOS 通知并播放声音";
+      refs.popoverPermission.textContent = "Mac 系统通知由本机服务接管，不依赖当前窗口保持打开";
+      refs.testNotification.textContent = "发送系统测试提醒";
+      refs.popoverEnable.textContent = "发送系统测试提醒";
+      return;
+    }
+
     if (permission === "granted") {
       refs.reminderCopy.innerHTML = "本机提醒已开启 · <strong>应用打开时有效</strong>";
       refs.notificationStatus.textContent = "可以提醒";
@@ -649,6 +765,17 @@
 
   async function requestNotificationAndTest() {
     unlockAudio();
+    if (localReminderService.available) {
+      try {
+        await localReminderApi("/api/reminders/test", { method: "POST" });
+        showToast("Mac 系统测试提醒已发送");
+      } catch (error) {
+        console.warn("本机测试提醒发送失败。", error);
+        showToast("系统测试提醒发送失败，请检查本机后台服务");
+      }
+      return;
+    }
+
     const permission = notificationState();
     if (permission === "unsupported") {
       playChime();
@@ -696,6 +823,7 @@
     unlockAudio();
     saveData();
     renderAll();
+    void armTimerReminder(timer);
   }
 
   function pauseTimer() {
@@ -706,6 +834,7 @@
     data.timer.endsAt = null;
     saveData();
     renderAll();
+    void cancelTimerReminder(data.timer);
   }
 
   function toggleTimer() {
@@ -722,6 +851,10 @@
 
   function beginNewMode(mode, autoStart, clearTask, customMinutes) {
     const minutes = customMinutes || data.settings.durations[mode];
+    const previousTimer = data.timer;
+    if (previousTimer?.id && (previousTimer.running || previousTimer.localReminderArmed)) {
+      void cancelTimerReminder(previousTimer);
+    }
     if (clearTask) {
       data.task = "";
     }
@@ -735,6 +868,7 @@
     }
     saveData();
     renderAll();
+    if (autoStart) void armTimerReminder(data.timer);
   }
 
   function switchMode(mode) {
@@ -768,6 +902,7 @@
     }
     saveData();
     renderAll();
+    if (data.timer.running) void armTimerReminder(data.timer);
 
     if (elapsed < 1000) {
       showToast(`本轮时长已设为 ${target} 分钟`);
@@ -842,12 +977,13 @@
     saveData();
   }
 
-  async function notifySessionEnd(mode, completed) {
+  async function notifySessionEnd(mode, completed, localReminderHandled = false) {
     const shouldNotify = mode === "focus"
       ? data.settings.remindOnFocusEnd
       : data.settings.remindOnBreakEnd;
     if (!shouldNotify) return;
 
+    if (localReminderHandled) return;
     playChime();
     const title = mode === "focus" ? "专注结束，休息一下" : "休息结束，可以继续了";
     const body = mode === "focus"
@@ -859,9 +995,12 @@
   function completeRunningTimer() {
     const completedMode = data.timer.mode;
     if (data.timer.recorded) return;
+    const completedTimer = data.timer;
+    const localReminderHandled = localReminderService.available && completedTimer.localReminderArmed;
     recordCurrent(true);
     renderAll();
-    notifySessionEnd(completedMode, true);
+    notifySessionEnd(completedMode, true, localReminderHandled);
+    void cancelTimerReminder(completedTimer);
     openCompletedDialog(completedMode);
   }
 
@@ -1115,6 +1254,9 @@
       input.addEventListener("change", () => {
         data.settings[key] = input.checked;
         saveData();
+        if (key === "remindOnFocusEnd" || key === "remindOnBreakEnd") {
+          void syncCurrentReminder();
+        }
       });
     });
 
@@ -1147,6 +1289,7 @@
   bindEvents();
   renderAll();
   registerServiceWorker();
+  detectLocalReminderService();
   reconcileTimer();
   setInterval(tick, 250);
 })();

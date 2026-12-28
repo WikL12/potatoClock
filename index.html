@@ -2351,7 +2351,7 @@
 
             <article class="settings-card wide">
               <h2>本机提醒</h2>
-              <p class="settings-intro">本地版会在应用保持打开时检查结束时间并提醒。关闭应用后的服务器推送，会在接入自托管服务后启用。</p>
+              <p class="settings-intro">Mac 上的常驻服务会独立保存提醒，窗口关闭或挂起后仍会在到期时显示系统通知并播放声音。</p>
               <div class="device-row">
                 <span class="device-glyph" aria-hidden="true">M</span>
                 <span><strong>这台 Mac</strong><small id="notificationDetail">正在检查浏览器通知权限…</small></span>
@@ -2409,7 +2409,7 @@
       <span class="device-glyph" aria-hidden="true">M</span>
       <span><strong>这台 Mac</strong><small id="popoverPermission">正在检查通知权限…</small></span>
     </div>
-    <p class="popover-note">本地测试版会在熟时保持打开时检查结束时间并提醒。关闭应用后的可靠提醒需要下一步接入服务器推送。</p>
+    <p class="popover-note">Mac 本机服务会独立调度提醒；iPhone 和其他设备的远程提醒将在接入自托管服务器与 Web Push 后启用。</p>
     <div style="padding-top:14px">
       <button class="outline-button" id="popoverEnableNotification" type="button">允许通知并发送测试</button>
     </div>
@@ -2459,7 +2459,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
   <script type="text/plain" id="prototype-code">
     const modeConfig = {
       focus: { minutes: 25, label: "专注", roundVerb: "专注中" },
