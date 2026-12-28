@@ -229,10 +229,13 @@ export function createDatabase(filename) {
         upsertSetting.run(key, JSON.stringify(value), settingsUpdatedAt);
       }
       if (liveState) {
+        const liveUpdatedAt = liveState.updatedAt == null
+          ? Date.now()
+          : asInteger(liveState.updatedAt);
         upsertLiveState.run(
           "current",
           JSON.stringify(liveState),
-          asInteger(liveState.updatedAt) || Date.now(),
+          liveUpdatedAt,
           liveState.deviceId || null
         );
       }

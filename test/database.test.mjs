@@ -180,3 +180,31 @@ test("preserves whether a session was focus, short break, or long break", () => 
 
   assert.equal(state.sessions[0].mode, "short");
 });
+
+test("does not let a fresh client overwrite a newer live timer", () => {
+  const database = createDatabase(":memory:");
+  database.sync({
+    tasks: [],
+    sessions: [],
+    settings: {},
+    liveState: {
+      timer: { id: "running-timer", running: true, remainingMs: 60_000 },
+      updatedAt: 5_000,
+      deviceId: "mac"
+    }
+  });
+
+  const state = database.sync({
+    tasks: [],
+    sessions: [],
+    settings: {},
+    liveState: {
+      timer: { id: "fresh-device", running: false, remainingMs: 1_500_000 },
+      updatedAt: 0,
+      deviceId: "phone"
+    }
+  });
+
+  assert.equal(state.liveState.timer.id, "running-timer");
+  assert.equal(state.liveState.timer.running, true);
+});
