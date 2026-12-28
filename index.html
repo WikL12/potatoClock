@@ -1,0 +1,2885 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf1e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="熟时">
+  <meta name="application-name" content="熟时">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='36' r='24' fill='%23dd5742'/><path d='M32 15c-9 0-14-5-17-10 10 0 16 4 17 10Zm0 0c9 0 14-5 17-10-10 0-16 4-17 10Z' fill='%23447764'/></svg>">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>熟时 · 个人番茄钟</title>
+  <style>
+    :root {
+      --mist: #edf1e9;
+      --paper: #fffaf0;
+      --ink: #173b36;
+      --ink-soft: #55706a;
+      --tomato: #dd5742;
+      --tomato-deep: #b83f2f;
+      --leaf: #447764;
+      --leaf-pale: #cbdccd;
+      --yolk: #f2cb72;
+      --line: rgba(23, 59, 54, 0.13);
+      --shadow: 0 22px 50px rgba(31, 70, 60, 0.11);
+      --display: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      --sans: "Avenir Next", "PingFang SC", "Helvetica Neue", sans-serif;
+      --number: "Avenir Next", "Futura", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--mist);
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background-color: var(--mist);
+      background-image: radial-gradient(rgba(23, 59, 54, 0.105) 0.7px, transparent 0.8px);
+      background-size: 17px 17px;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button,
+    [contenteditable="true"] {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--yolk);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .side-rail {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 250, 240, 0.55);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      margin-top: 28px;
+      place-items: center;
+    }
+
+    .brand-tomato {
+      position: relative;
+      display: block;
+      width: 33px;
+      height: 30px;
+      border-radius: 48% 52% 47% 53% / 55% 53% 47% 45%;
+      background: var(--tomato);
+      box-shadow: inset -4px -4px 0 rgba(122, 33, 25, 0.1);
+      transform: rotate(-5deg);
+    }
+
+    .brand-tomato::before,
+    .brand-tomato::after {
+      position: absolute;
+      top: -5px;
+      width: 13px;
+      height: 7px;
+      border-radius: 100% 0 100% 0;
+      background: var(--leaf);
+      content: "";
+    }
+
+    .brand-tomato::before {
+      left: 3px;
+      transform: rotate(20deg);
+    }
+
+    .brand-tomato::after {
+      right: 2px;
+      transform: scaleX(-1) rotate(20deg);
+    }
+
+    .rail-nav {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .rail-button,
+    .mobile-nav button {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .rail-button {
+      position: relative;
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 17px;
+      color: #78908a;
+      transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+
+    .rail-button:hover {
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .rail-button.active {
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: 0 9px 20px rgba(23, 59, 54, 0.2);
+    }
+
+    .rail-button svg,
+    .mobile-nav svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .rail-button .tip {
+      position: absolute;
+      left: 58px;
+      z-index: 30;
+      padding: 7px 10px;
+      border-radius: 9px;
+      color: var(--paper);
+      background: var(--ink);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-5px);
+      transition: opacity 150ms ease, transform 150ms ease;
+      white-space: nowrap;
+    }
+
+    .rail-button:hover .tip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .rail-foot {
+      width: 8px;
+      height: 8px;
+      margin-bottom: 28px;
+      border-radius: 50%;
+      background: var(--leaf);
+      box-shadow: 0 0 0 6px rgba(68, 119, 100, 0.12);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(540px, 1fr) minmax(310px, 360px);
+      min-width: 0;
+      min-height: 100vh;
+    }
+
+    .main-stage {
+      min-width: 0;
+      padding: 34px 42px 32px 50px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--ink-soft);
+      font-family: "Menlo", "SFMono-Regular", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    .greeting h1 {
+      max-width: 620px;
+      margin-bottom: 0;
+      font-family: var(--display);
+      font-size: clamp(28px, 3vw, 39px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+
+    .day-count {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 4px;
+      padding: 8px 13px 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.62);
+      color: var(--ink-soft);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .day-tomatoes {
+      display: flex;
+      gap: 3px;
+    }
+
+    .mini-tomato {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid rgba(221, 87, 66, 0.46);
+      border-radius: 48% 52% 47% 53%;
+    }
+
+    .mini-tomato.full {
+      border-color: var(--tomato);
+      background: var(--tomato);
+    }
+
+    .focus-page {
+      display: flex;
+      min-height: calc(100vh - 150px);
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 5px;
+      margin-top: 25px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.66);
+      box-shadow: 0 8px 24px rgba(23, 59, 54, 0.04);
+    }
+
+    .mode-button {
+      padding: 8px 17px;
+      border: 0;
+      border-radius: 999px;
+      color: var(--ink-soft);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: color 180ms ease, background 180ms ease;
+    }
+
+    .mode-button span {
+      margin-left: 4px;
+      opacity: 0.62;
+      font-family: "Menlo", monospace;
+      font-size: 10px;
+    }
+
+    .mode-button.active {
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .duration-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: -5px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.7);
+      box-shadow: 0 8px 22px rgba(23, 59, 54, 0.055);
+    }
+
+    .duration-step {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(23, 59, 54, 0.07);
+      cursor: pointer;
+      font-family: var(--number);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1;
+      transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .duration-step:hover:not(:disabled) {
+      color: var(--paper);
+      background: var(--ink);
+      transform: scale(1.04);
+    }
+
+    .duration-step:disabled {
+      cursor: default;
+      opacity: 0.28;
+    }
+
+    .duration-current {
+      display: flex;
+      height: 31px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .duration-current:hover {
+      background: rgba(23, 59, 54, 0.055);
+    }
+
+    .duration-current span {
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+    }
+
+    .duration-current strong {
+      min-width: 57px;
+      font-family: var(--number);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .duration-current svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: var(--ink-soft);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .timer-zone {
+      position: relative;
+      display: grid;
+      width: 100%;
+      flex: 1;
+      place-items: center;
+      padding-top: 12px;
+    }
+
+    .timer-halo {
+      position: absolute;
+      width: min(66vw, 486px);
+      aspect-ratio: 1;
+      border: 1px dashed rgba(23, 59, 54, 0.1);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .timer-halo::before,
+    .timer-halo::after {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--yolk);
+      content: "";
+    }
+
+    .timer-halo::before {
+      top: 13%;
+      right: 8%;
+    }
+
+    .timer-halo::after {
+      bottom: 8%;
+      left: 12%;
+      width: 6px;
+      height: 6px;
+      background: var(--tomato);
+    }
+
+    .tomato-clock {
+      position: relative;
+      z-index: 2;
+      width: min(340px, 32vw, 42vh);
+      min-width: 260px;
+      aspect-ratio: 460 / 480;
+      --disc: var(--tomato);
+      --disc-deep: var(--tomato-deep);
+      filter: drop-shadow(0 30px 30px rgba(97, 49, 36, 0.17));
+    }
+
+    .tomato-clock[data-mode="short"],
+    .tomato-clock[data-mode="long"] {
+      --disc: var(--leaf);
+      --disc-deep: #2d5c4d;
+      filter: drop-shadow(0 30px 30px rgba(38, 78, 66, 0.17));
+    }
+
+    .tomato-clock[data-mode="short"] {
+      filter: none;
+    }
+
+    .tomato-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .disc-main {
+      fill: var(--disc);
+      transition: fill 420ms ease;
+    }
+
+    .disc-inner {
+      fill: none;
+      stroke: rgba(255, 248, 232, 0.15);
+      stroke-width: 1.2;
+    }
+
+    .disc-lobe {
+      fill: rgba(255, 255, 255, 0.045);
+    }
+
+    .progress-track {
+      fill: none;
+      stroke: rgba(255, 248, 232, 0.24);
+      stroke-width: 2;
+    }
+
+    .progress-value {
+      fill: none;
+      stroke: var(--yolk);
+      stroke-linecap: round;
+      stroke-width: 5;
+      transition: stroke-dashoffset 500ms linear;
+    }
+
+    .seed {
+      fill: rgba(255, 248, 232, 0.2);
+      stroke: rgba(255, 248, 232, 0.38);
+      stroke-width: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: fill 320ms ease, opacity 320ms ease, transform 320ms ease;
+    }
+
+    .seed.done {
+      fill: var(--paper);
+      stroke: var(--paper);
+      opacity: 0.96;
+    }
+
+    .seed.now {
+      fill: var(--yolk);
+      stroke: var(--yolk);
+      animation: seed-breathe 1.8s ease-in-out infinite;
+    }
+
+    .crown {
+      fill: var(--leaf);
+    }
+
+    .crown-light {
+      fill: #6c9980;
+    }
+
+    .breath-scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+    }
+
+    .tomato-clock[data-mode="short"] .breath-scene {
+      display: block;
+    }
+
+    .breath-aura {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 68%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(68, 119, 100, 0.075);
+      opacity: 0.55;
+      transform: translate(-50%, -58%) scale(0.88);
+      animation: aura-breathe 12s ease-in-out infinite;
+    }
+
+    .cloud-breather {
+      position: absolute;
+      top: 2%;
+      left: 50%;
+      width: 88%;
+      height: auto;
+      overflow: visible;
+      transform-origin: 50% 55%;
+      animation: cloud-breathe 12s ease-in-out infinite;
+      filter: drop-shadow(0 22px 22px rgba(36, 77, 66, 0.15));
+    }
+
+    .cloud-breather .cloud-body {
+      fill: #fffaf0;
+    }
+
+    .cloud-breather .cloud-highlight {
+      fill: rgba(255, 255, 255, 0.66);
+    }
+
+    .breath-cue {
+      position: absolute;
+      right: 0;
+      bottom: 25px;
+      left: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .tomato-clock[data-mode="short"] .breath-cue {
+      display: flex;
+    }
+
+    .breath-cue strong {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .breath-cue span {
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .tomato-clock[data-mode="short"] .disc-main,
+    .tomato-clock[data-mode="short"] .disc-lobe,
+    .tomato-clock[data-mode="short"] .disc-inner,
+    .tomato-clock[data-mode="short"] .crown,
+    .tomato-clock[data-mode="short"] .seed {
+      opacity: 0;
+    }
+
+    .tomato-clock[data-mode="short"] .progress-track {
+      stroke: rgba(68, 119, 100, 0.15);
+    }
+
+    .tomato-clock[data-mode="short"] .progress-value {
+      stroke: var(--leaf);
+    }
+
+    .tomato-clock[data-mode="short"] .timer-readout {
+      justify-content: flex-start;
+      padding-top: 22%;
+      color: var(--ink);
+    }
+
+    .tomato-clock[data-mode="short"] .task-line {
+      display: none;
+    }
+
+    .tomato-clock[data-mode="short"] .time-value {
+      color: var(--ink);
+    }
+
+    .timer-readout {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 30px;
+      color: var(--paper);
+      pointer-events: none;
+    }
+
+    .round-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.9;
+      text-transform: uppercase;
+    }
+
+    .round-label::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--yolk);
+      content: "";
+      box-shadow: 0 0 0 4px rgba(242, 203, 114, 0.17);
+    }
+
+    .time-value {
+      font-family: var(--number);
+      font-size: clamp(65px, 7vw, 91px);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      letter-spacing: -0.075em;
+      line-height: 1.03;
+    }
+
+    .task-line {
+      margin-top: 6px;
+      max-width: 250px;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.86;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .task-field {
+      display: flex;
+      width: min(100%, 360px);
+      min-height: 48px;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      margin-top: 9px;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink-soft);
+      background: rgba(255, 250, 240, 0.72);
+      box-shadow: 0 7px 20px rgba(23, 59, 54, 0.055);
+      font-size: 13px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .task-field:focus-within {
+      border-color: rgba(221, 87, 66, 0.5);
+      background: rgba(255, 250, 240, 0.92);
+      box-shadow: 0 8px 24px rgba(23, 59, 54, 0.085);
+    }
+
+    .task-field label {
+      flex: 0 0 auto;
+      padding-right: 12px;
+      border-right: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .task-input {
+      min-width: 0;
+      flex: 1;
+      padding: 3px 0;
+      border: 0;
+      color: var(--ink);
+      background: transparent;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .task-input::placeholder {
+      color: rgba(23, 59, 54, 0.42);
+    }
+
+    .task-input:focus {
+      outline: 0;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .icon-button,
+    .primary-control {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .icon-button:hover,
+    .primary-control:hover {
+      transform: translateY(-2px);
+    }
+
+    .icon-button:active,
+    .primary-control:active {
+      transform: translateY(0);
+    }
+
+    .icon-button {
+      width: 47px;
+      height: 47px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--ink-soft);
+      background: rgba(255, 250, 240, 0.74);
+    }
+
+    .icon-button svg,
+    .primary-control svg,
+    .device-button svg,
+    .sheet-icon svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.9;
+    }
+
+    .primary-control {
+      min-width: 146px;
+      height: 54px;
+      gap: 10px;
+      padding: 0 27px;
+      border-radius: 999px;
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: 0 11px 24px rgba(23, 59, 54, 0.2);
+      font-weight: 650;
+    }
+
+    .reminder-button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 20px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-soft);
+      background: rgba(255, 250, 240, 0.58);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .armed-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--leaf);
+      box-shadow: 0 0 0 4px rgba(68, 119, 100, 0.12);
+    }
+
+    .reminder-button strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .reminder-button svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .device-popover {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      z-index: 80;
+      width: min(360px, calc(100vw - 32px));
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--paper);
+      box-shadow: 0 30px 80px rgba(23, 59, 54, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, calc(-50% + 12px)) scale(0.98);
+      transition: opacity 170ms ease, transform 170ms ease;
+    }
+
+    .device-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .popover-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 22px;
+    }
+
+    .plain-close {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(23, 59, 54, 0.07);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .device-choice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .device-choice small {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink-soft);
+    }
+
+    .device-choice input {
+      width: 18px;
+      height: 18px;
+      margin-left: auto;
+      accent-color: var(--tomato);
+    }
+
+    .device-glyph {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 13px;
+      background: rgba(68, 119, 100, 0.11);
+      color: var(--leaf);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .popover-note {
+      margin: 11px 0 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(23, 59, 54, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 170ms ease;
+      backdrop-filter: blur(3px);
+    }
+
+    .scrim.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .daily-panel {
+      align-self: stretch;
+      margin: 26px 28px 26px 0;
+      padding: 25px 23px 22px;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: rgba(255, 250, 240, 0.82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 19px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head .eyebrow {
+      margin-bottom: 4px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 25px;
+      letter-spacing: -0.03em;
+    }
+
+    .round-count {
+      color: var(--tomato);
+      font-family: var(--number);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .timeline {
+      position: relative;
+      margin-top: 20px;
+      padding-left: 57px;
+    }
+
+    .timeline::before {
+      position: absolute;
+      top: 8px;
+      bottom: 7px;
+      left: 42px;
+      width: 1px;
+      background: var(--line);
+      content: "";
+    }
+
+    .timeline-item {
+      position: relative;
+      min-height: 72px;
+      padding: 0 0 17px 16px;
+    }
+
+    .timeline-item .time {
+      position: absolute;
+      top: 2px;
+      left: -57px;
+      width: 35px;
+      color: var(--ink-soft);
+      font-family: "Menlo", monospace;
+      font-size: 10px;
+      text-align: right;
+    }
+
+    .timeline-item::before {
+      position: absolute;
+      top: 6px;
+      left: -19px;
+      z-index: 2;
+      width: 7px;
+      height: 7px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--leaf-pale);
+      box-shadow: 0 0 0 1px rgba(23, 59, 54, 0.13);
+      content: "";
+    }
+
+    .timeline-item.done::before {
+      background: var(--tomato);
+    }
+
+    .timeline-item.current::before {
+      background: var(--yolk);
+      box-shadow: 0 0 0 5px rgba(242, 203, 114, 0.22);
+    }
+
+    .timeline-card {
+      padding: 11px 13px 12px;
+      border-radius: 15px;
+      background: rgba(68, 119, 100, 0.065);
+    }
+
+    .timeline-item.current .timeline-card {
+      border: 1px solid rgba(221, 87, 66, 0.19);
+      background: rgba(221, 87, 66, 0.075);
+    }
+
+    .timeline-card strong {
+      display: block;
+      margin-bottom: 4px;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .timeline-card span {
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+
+    .tiny-progress {
+      height: 3px;
+      margin-top: 9px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: rgba(221, 87, 66, 0.15);
+    }
+
+    .tiny-progress i {
+      display: block;
+      width: 25%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--tomato);
+      transition: width 500ms linear;
+    }
+
+    .panel-foot {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 5px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .foot-number {
+      font-family: var(--number);
+      font-size: 30px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      letter-spacing: -0.05em;
+    }
+
+    .foot-copy {
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    body:not([data-page="focus"]) .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    body:not([data-page="focus"]) .daily-panel {
+      display: none;
+    }
+
+    .subpage {
+      width: min(1180px, 100%);
+      padding: 40px 50px 54px;
+    }
+
+    .subpage-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 27px;
+    }
+
+    .subpage-head h1 {
+      max-width: 720px;
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(32px, 4vw, 48px);
+      letter-spacing: -0.055em;
+      line-height: 1.16;
+    }
+
+    .subpage-head p {
+      max-width: 420px;
+      margin: 0 0 4px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: right;
+    }
+
+    .review-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
+      gap: 21px;
+    }
+
+    .review-card {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 250, 240, 0.82);
+      box-shadow: 0 18px 45px rgba(31, 70, 60, 0.07);
+    }
+
+    .week-card {
+      padding: 25px 27px 22px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 19px;
+    }
+
+    .card-title-row h2,
+    .settings-card h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 22px;
+      letter-spacing: -0.025em;
+    }
+
+    .legend {
+      display: flex;
+      gap: 13px;
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 7px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--tomato);
+    }
+
+    .legend .projected i {
+      border: 1px solid rgba(221, 87, 66, 0.4);
+      background: transparent;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: end;
+      min-height: 272px;
+      padding: 10px 5px 0;
+    }
+
+    .day-column {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      height: 240px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      border-radius: 18px;
+      padding: 14px 4px 9px;
+    }
+
+    .day-column.today {
+      background: rgba(242, 203, 114, 0.16);
+    }
+
+    .day-column.today::after {
+      position: absolute;
+      top: 9px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--yolk);
+      content: "";
+    }
+
+    .seed-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 11px;
+    }
+
+    .week-seed {
+      width: 13px;
+      height: 19px;
+      border: 1.5px solid rgba(221, 87, 66, 0.26);
+      border-radius: 50% 50% 45% 45%;
+      background: transparent;
+      transform: rotate(8deg);
+    }
+
+    .week-seed.full {
+      border-color: var(--tomato);
+      background: var(--tomato);
+    }
+
+    .week-seed.projected {
+      border-color: var(--yolk);
+      background: var(--yolk);
+    }
+
+    .seed-overflow {
+      padding: 1px 4px;
+      border-radius: 999px;
+      color: var(--tomato-deep);
+      background: rgba(221, 87, 66, 0.11);
+      font-family: "Menlo", monospace;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .day-column strong {
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .day-column small {
+      margin-top: 3px;
+      color: var(--ink-soft);
+      font-family: "Menlo", monospace;
+      font-size: 9px;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 21px;
+    }
+
+    .week-summary {
+      padding: 24px 25px;
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: 0 18px 45px rgba(23, 59, 54, 0.16);
+    }
+
+    .week-summary .eyebrow {
+      color: rgba(255, 250, 240, 0.58);
+    }
+
+    .summary-number {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin: 4px 0 14px;
+      font-family: var(--number);
+      font-size: 54px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      letter-spacing: -0.06em;
+    }
+
+    .summary-number span {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0;
+      opacity: 0.66;
+    }
+
+    .summary-lines {
+      display: grid;
+      gap: 8px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 250, 240, 0.15);
+      font-size: 12px;
+    }
+
+    .summary-lines div {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .summary-lines span {
+      color: rgba(255, 250, 240, 0.62);
+    }
+
+    .recent-card {
+      padding: 22px 25px 15px;
+    }
+
+    .recent-list {
+      display: grid;
+      margin-top: 12px;
+    }
+
+    .recent-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .recent-time {
+      color: var(--ink-soft);
+      font-family: "Menlo", monospace;
+      font-size: 10px;
+    }
+
+    .recent-name {
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recent-duration {
+      padding: 4px 7px;
+      border-radius: 999px;
+      color: var(--tomato-deep);
+      background: rgba(221, 87, 66, 0.1);
+      font-family: "Menlo", monospace;
+      font-size: 9px;
+    }
+
+    .settings-layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 21px;
+    }
+
+    .settings-card {
+      padding: 24px 25px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 250, 240, 0.82);
+      box-shadow: 0 18px 45px rgba(31, 70, 60, 0.07);
+    }
+
+    .settings-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .settings-intro {
+      margin: 6px 0 20px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .setting-row {
+      display: flex;
+      min-height: 57px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .setting-label strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .setting-label small {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stepper button {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .stepper output {
+      width: 46px;
+      font-family: var(--number);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .toggle {
+      position: relative;
+      display: inline-flex;
+      width: 44px;
+      height: 25px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #c8d3cc;
+      cursor: pointer;
+      transition: background 180ms ease;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle::after {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: 0 2px 5px rgba(23, 59, 54, 0.18);
+      content: "";
+      transition: transform 180ms ease;
+    }
+
+    .toggle:has(input:checked) {
+      background: var(--leaf);
+    }
+
+    .toggle:has(input:checked)::after {
+      transform: translateX(19px);
+    }
+
+    .device-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .device-row .device-glyph {
+      width: 44px;
+      height: 44px;
+    }
+
+    .device-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .device-row small {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--leaf);
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .status-pill::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+
+    .outline-button {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .outline-button:hover {
+      background: rgba(23, 59, 54, 0.055);
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    dialog.finish-dialog {
+      width: min(430px, calc(100vw - 30px));
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 30px;
+      color: var(--ink);
+      background: var(--paper);
+      box-shadow: 0 35px 100px rgba(23, 59, 54, 0.27);
+    }
+
+    dialog.finish-dialog::backdrop {
+      background: rgba(23, 59, 54, 0.42);
+      backdrop-filter: blur(4px);
+    }
+
+    .sheet-content {
+      position: relative;
+      padding: 33px 31px 27px;
+      text-align: center;
+    }
+
+    .sheet-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 17px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--paper);
+      background: var(--tomato);
+      box-shadow: 0 0 0 8px rgba(221, 87, 66, 0.11);
+    }
+
+    .sheet-content h2 {
+      margin-bottom: 8px;
+      font-family: var(--display);
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+
+    .sheet-content p {
+      margin-bottom: 22px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .sheet-actions button {
+      min-height: 45px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .sheet-primary {
+      border: 0;
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .sheet-secondary {
+      border: 1px solid var(--line);
+      background: transparent;
+    }
+
+    .duration-dialog .sheet-content {
+      padding-top: 27px;
+      text-align: left;
+    }
+
+    .duration-dialog .sheet-content h2 {
+      padding-right: 32px;
+      text-align: center;
+    }
+
+    .duration-dialog .sheet-content > p {
+      max-width: 330px;
+      margin-right: auto;
+      margin-bottom: 17px;
+      margin-left: auto;
+      text-align: center;
+    }
+
+    .dialog-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink-soft);
+      background: rgba(23, 59, 54, 0.07);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .duration-editor {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .duration-editor button {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--number);
+      font-size: 22px;
+    }
+
+    .duration-value-field {
+      display: flex;
+      height: 72px;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(221, 87, 66, 0.23);
+      border-radius: 21px;
+      background: rgba(221, 87, 66, 0.065);
+    }
+
+    .duration-value-field input {
+      width: 96px;
+      padding: 0;
+      border: 0;
+      color: var(--tomato-deep);
+      background: transparent;
+      font-family: var(--number);
+      font-size: 46px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      letter-spacing: -0.06em;
+      outline: 0;
+      text-align: right;
+      -moz-appearance: textfield;
+    }
+
+    .duration-value-field input::-webkit-inner-spin-button,
+    .duration-value-field input::-webkit-outer-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+
+    .duration-value-field span {
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .duration-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .duration-preset {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .duration-preset.active {
+      border-color: var(--ink);
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .duration-preset:disabled,
+    .sheet-primary:disabled {
+      cursor: not-allowed;
+      opacity: 0.34;
+    }
+
+    .duration-note {
+      min-height: 34px;
+      margin: 0 3px 15px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.55;
+      text-align: center !important;
+    }
+
+    .duration-note strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      z-index: 100;
+      padding: 10px 15px;
+      border-radius: 999px;
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: 0 12px 28px rgba(23, 59, 54, 0.23);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .timeline {
+      max-height: calc(100vh - 270px);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .timeline::-webkit-scrollbar {
+      display: none;
+    }
+
+    .timeline:has(.timeline-empty)::before {
+      display: none;
+    }
+
+    .timeline-empty,
+    .recent-empty {
+      display: grid;
+      min-height: 170px;
+      place-items: center;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .timeline-empty {
+      margin-left: -57px;
+    }
+
+    .armed-dot.warn {
+      background: var(--yolk);
+      box-shadow: 0 0 0 4px rgba(242, 203, 114, 0.2);
+    }
+
+    .armed-dot.off {
+      background: #9aaba5;
+      box-shadow: 0 0 0 4px rgba(85, 112, 106, 0.12);
+    }
+
+    @keyframes cloud-breathe {
+      0%,
+      100% {
+        transform: translateX(-50%) scale(0.9);
+      }
+      33.333%,
+      50% {
+        transform: translateX(-50%) scale(1.1);
+      }
+    }
+
+    @keyframes aura-breathe {
+      0%,
+      100% {
+        opacity: 0.44;
+        transform: translate(-50%, -58%) scale(0.84);
+      }
+      33.333%,
+      50% {
+        opacity: 0.8;
+        transform: translate(-50%, -58%) scale(1.1);
+      }
+    }
+
+    @keyframes seed-breathe {
+      0%,
+      100% {
+        opacity: 0.65;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.18);
+      }
+    }
+
+    @media (max-width: 1120px) and (min-width: 761px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .daily-panel {
+        display: none;
+      }
+
+      .main-stage {
+        padding-right: 30px;
+        padding-left: 35px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        display: block;
+      }
+
+      .side-rail {
+        display: none;
+      }
+
+      .workspace {
+        display: block;
+        min-height: 100dvh;
+      }
+
+      .main-stage {
+        padding: max(23px, env(safe-area-inset-top)) 20px calc(94px + env(safe-area-inset-bottom));
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .eyebrow {
+        margin-bottom: 5px;
+        font-size: 9px;
+      }
+
+      .greeting h1 {
+        max-width: 300px;
+        font-size: 26px;
+        line-height: 1.25;
+      }
+
+      .day-count {
+        margin-top: 0;
+        padding: 7px 9px;
+        font-size: 0;
+      }
+
+      .day-count .count-copy {
+        display: none;
+      }
+
+      .focus-page {
+        min-height: auto;
+      }
+
+      .mode-switch {
+        margin-top: 21px;
+      }
+
+      .mode-button {
+        padding: 8px 13px;
+        font-size: 11px;
+      }
+
+      .timer-zone {
+        min-height: 292px;
+        padding-top: 0;
+      }
+
+      .timer-halo {
+        width: min(82vw, 318px);
+      }
+
+      .tomato-clock {
+        width: min(76vw, 292px);
+        min-width: 0;
+      }
+
+      .time-value {
+        font-size: clamp(54px, 17.5vw, 68px);
+      }
+
+      .round-label {
+        font-size: 10px;
+      }
+
+      .task-line {
+        font-size: 12px;
+      }
+
+      .duration-control {
+        margin-top: -4px;
+      }
+
+      .task-field {
+        width: min(100%, 350px);
+        margin-top: 6px;
+      }
+
+      .task-field label {
+        font-size: 10px;
+      }
+
+      .task-input {
+        width: auto;
+        font-size: 12px;
+      }
+
+      .controls {
+        width: min(100%, 350px);
+        margin-top: 7px;
+      }
+
+      .icon-button {
+        width: 46px;
+        height: 46px;
+      }
+
+      .primary-control {
+        height: 52px;
+        flex: 1;
+      }
+
+      .reminder-button {
+        margin-top: 18px;
+      }
+
+      .daily-panel {
+        display: none;
+      }
+
+      .subpage {
+        padding: 10px 18px calc(102px + env(safe-area-inset-bottom));
+      }
+
+      .subpage-head {
+        display: block;
+        margin-bottom: 21px;
+      }
+
+      .subpage-head h1 {
+        font-size: 32px;
+      }
+
+      .subpage-head p {
+        margin-top: 11px;
+        text-align: left;
+      }
+
+      .review-layout,
+      .settings-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .review-card,
+      .settings-card {
+        border-radius: 23px;
+      }
+
+      .week-card {
+        padding: 21px 15px 17px;
+      }
+
+      .legend {
+        display: none;
+      }
+
+      .week-grid {
+        min-height: 230px;
+      }
+
+      .day-column {
+        height: 205px;
+      }
+
+      .week-summary {
+        padding: 21px 23px;
+      }
+
+      .settings-card.wide {
+        grid-column: auto;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        right: 14px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 14px;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        height: 66px;
+        padding: 6px;
+        border: 1px solid rgba(23, 59, 54, 0.11);
+        border-radius: 24px;
+        background: rgba(255, 250, 240, 0.9);
+        box-shadow: 0 14px 40px rgba(23, 59, 54, 0.17);
+        backdrop-filter: blur(18px);
+      }
+
+      .mobile-nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border-radius: 18px;
+        color: #78908a;
+        font-size: 9px;
+        font-weight: 600;
+      }
+
+      .mobile-nav button.active {
+        color: var(--paper);
+        background: var(--ink);
+      }
+
+      .mobile-nav svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .toast {
+        bottom: calc(92px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-height: 820px) and (min-width: 761px) {
+      .main-stage {
+        padding-top: 25px;
+        padding-bottom: 20px;
+      }
+
+      .tomato-clock {
+        width: min(330px, 31vw, 41vh);
+        min-width: 260px;
+      }
+
+      .focus-page {
+        min-height: calc(100vh - 140px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-page="focus">
+  <div class="app-shell">
+    <aside class="side-rail" aria-label="主导航">
+      <div class="brand" aria-label="熟时">
+        <span class="brand-tomato" aria-hidden="true"></span>
+      </div>
+      <nav class="rail-nav">
+        <button class="rail-button active" type="button" data-nav="focus" aria-label="计时">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.7M9 3h6M12 5.5V3"/></svg>
+          <span class="tip">计时</span>
+        </button>
+        <button class="rail-button" type="button" data-nav="review" aria-label="回顾">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7"/><path d="M3.5 19.5h17"/></svg>
+          <span class="tip">回顾</span>
+        </button>
+        <button class="rail-button" type="button" data-nav="settings" aria-label="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+          <span class="tip">设置</span>
+        </button>
+      </nav>
+      <span class="rail-foot" aria-hidden="true"></span>
+    </aside>
+
+    <main class="workspace">
+      <section class="view focus-view active" aria-label="番茄计时">
+        <div class="main-stage">
+          <header class="topbar">
+            <div class="greeting">
+              <p class="eyebrow" id="dateEyebrow">今天 · 温室里的第一轮</p>
+              <h1>把接下来的时间，留给一件事。</h1>
+            </div>
+            <div class="day-count" id="dayCount" aria-label="今天还没有完成番茄">
+              <span class="day-tomatoes" id="dayTomatoes" aria-hidden="true"></span>
+              <span class="count-copy" id="dayCountCopy">今日已熟 0 颗</span>
+            </div>
+          </header>
+
+          <div class="focus-page">
+            <div class="mode-switch" role="tablist" aria-label="计时模式">
+              <button class="mode-button active" type="button" data-mode="focus" role="tab" aria-selected="true">专注 <span>25</span></button>
+              <button class="mode-button" type="button" data-mode="short" role="tab" aria-selected="false">短休 <span>05</span></button>
+              <button class="mode-button" type="button" data-mode="long" role="tab" aria-selected="false">长休 <span>15</span></button>
+            </div>
+
+            <div class="timer-zone">
+              <div class="timer-halo" aria-hidden="true"></div>
+              <div class="tomato-clock" id="tomatoClock" data-mode="focus">
+                <svg class="tomato-svg" viewBox="0 0 460 480" role="img" aria-label="剩余 18 分 42 秒">
+                  <g class="crown">
+                    <path d="M226 42C197 29 171 25 150 31c20 16 43 23 74 24Z"/>
+                    <path d="M239 43C264 26 286 20 308 24c-17 18-39 28-69 32Z" class="crown-light"/>
+                    <path d="M226 42C216 24 227 9 248 3c9 18 4 32-10 44Z"/>
+                    <path d="M220 41c-10-9-28-12-42-8 10 11 24 16 44 16Z" class="crown-light"/>
+                  </g>
+                  <circle class="disc-main" cx="230" cy="255" r="210"/>
+                  <path class="disc-lobe" d="M230 84c64-3 126 26 153 84-45-30-97-44-153-38-60-2-112 13-156 44 23-57 88-89 156-90Z"/>
+                  <circle class="disc-inner" cx="230" cy="255" r="154"/>
+                  <circle class="progress-track" cx="230" cy="255" r="173"/>
+                  <circle class="progress-value" id="progressValue" cx="230" cy="255" r="173" transform="rotate(-90 230 255)"/>
+                  <g id="seedLayer"></g>
+                </svg>
+                <div class="breath-scene" aria-hidden="true">
+                  <div class="breath-aura"></div>
+                  <svg class="cloud-breather" id="cloudBreather" viewBox="0 0 420 290">
+                    <g class="cloud-body">
+                      <circle cx="145" cy="160" r="66"/>
+                      <circle cx="218" cy="119" r="88"/>
+                      <circle cx="292" cy="160" r="66"/>
+                      <rect x="80" y="142" width="278" height="98" rx="49"/>
+                    </g>
+                    <ellipse class="cloud-highlight" cx="190" cy="101" rx="46" ry="20"/>
+                  </svg>
+                </div>
+                <div class="timer-readout">
+                  <span class="round-label" id="roundLabel">第 4 轮 · 专注中</span>
+                  <strong class="time-value" id="timeValue">18:42</strong>
+                  <span class="task-line" id="taskLine">写产品方案</span>
+                </div>
+                <div class="breath-cue" id="breathCue" aria-live="polite">
+                  <strong id="breathCueTitle">吸气</strong>
+                  <span id="breathCueHint">跟着云朵，慢慢变大</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="duration-control" aria-label="调整本轮时长">
+              <button class="duration-step" id="durationMinus" type="button" aria-label="减少 5 分钟" title="减少 5 分钟">−</button>
+              <button class="duration-current" id="durationButton" type="button" aria-label="打开时长调整">
+                <span>本轮时长</span>
+                <strong id="durationLabel">25 分钟</strong>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+              <button class="duration-step" id="durationPlus" type="button" aria-label="增加 5 分钟" title="增加 5 分钟">＋</button>
+            </div>
+
+            <div class="task-field">
+              <label for="taskInput">这一轮留给</label>
+              <input class="task-input" id="taskInput" value="写产品方案" maxlength="30" placeholder="写下正在做的事">
+            </div>
+
+            <div class="controls" aria-label="计时控制">
+              <button class="icon-button" id="resetButton" type="button" aria-label="重置本轮" title="重置本轮">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5A8 8 0 1 1 4 14"/><path d="M5.5 4v4.5H10"/></svg>
+              </button>
+              <button class="primary-control" id="toggleButton" type="button">
+                <svg id="toggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+                <span id="toggleText">暂停</span>
+              </button>
+              <button class="icon-button" id="finishButton" type="button" aria-label="结束本轮" title="结束本轮">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+              </button>
+            </div>
+
+            <button class="reminder-button" id="reminderButton" type="button">
+              <span class="armed-dot off" id="armedDot" aria-hidden="true"></span>
+              <span id="reminderCopy">本机提醒尚未开启</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view review-view" aria-label="专注回顾">
+        <div class="subpage">
+          <header class="subpage-head">
+            <div>
+              <p class="eyebrow">Review · 本周</p>
+              <h1>时间没有消失，它变成了什么。</h1>
+            </div>
+            <p>每一粒种子代表一轮完成的专注。这里留下真实完成的时长，25 分钟只是起点，不是限制。</p>
+          </header>
+
+          <div class="review-layout">
+            <article class="review-card week-card">
+              <div class="card-title-row">
+                <h2>这一周</h2>
+                <div class="legend">
+                  <span><i></i>已完成一轮</span>
+                </div>
+              </div>
+              <div class="week-grid" id="weekGrid"></div>
+            </article>
+
+            <div class="side-stack">
+              <article class="review-card week-summary">
+                <p class="eyebrow">Weekly focus</p>
+                <div class="summary-number" id="weekSummaryNumber">0<span>分钟</span></div>
+                <div class="summary-lines">
+                  <div><span>完成的番茄</span><strong id="weekCompletedCount">0 轮</strong></div>
+                  <div><span>连续专注</span><strong id="weekStreak">0 天</strong></div>
+                  <div><span>平均每轮</span><strong id="weekAverage">0 分钟</strong></div>
+                </div>
+              </article>
+
+              <article class="review-card recent-card">
+                <div class="card-title-row">
+                  <h2>今天做过</h2>
+                </div>
+                <div class="recent-list" id="recentList"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view settings-view" aria-label="设置">
+        <div class="subpage">
+          <header class="subpage-head">
+            <div>
+              <p class="eyebrow">Settings · 只属于你的节奏</p>
+              <h1>让提醒可靠，其余保持安静。</h1>
+            </div>
+            <p>这是本地测试版，所有设置和记录都只保存在这台 Mac 的当前浏览器中。</p>
+          </header>
+
+          <div class="settings-layout">
+            <article class="settings-card">
+              <h2>番茄节奏</h2>
+              <p class="settings-intro">默认时长只影响之后新开始的番茄。</p>
+              <div class="setting-row">
+                <span class="setting-label"><strong>专注</strong><small>完整的一轮</small></span>
+                <span class="stepper"><button type="button" data-step="focus:-5" aria-label="减少专注时长">−</button><output id="focusMinutes">25 分</output><button type="button" data-step="focus:5" aria-label="增加专注时长">＋</button></span>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label"><strong>短休息</strong><small>每轮之后</small></span>
+                <span class="stepper"><button type="button" data-step="short:-1" aria-label="减少短休息时长">−</button><output id="shortMinutes">5 分</output><button type="button" data-step="short:1" aria-label="增加短休息时长">＋</button></span>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label"><strong>长休息</strong><small>每四轮之后</small></span>
+                <span class="stepper"><button type="button" data-step="long:-1" aria-label="减少长休息时长">−</button><output id="longMinutes">15 分</output><button type="button" data-step="long:1" aria-label="增加长休息时长">＋</button></span>
+              </div>
+            </article>
+
+            <article class="settings-card">
+              <h2>自动衔接</h2>
+              <p class="settings-intro">自动开始只负责提醒，不会替你跳过任何一轮。</p>
+              <div class="setting-row">
+                <span class="setting-label"><strong>专注结束后提醒休息</strong><small>仍需你确认开始休息</small></span>
+                <label class="toggle" aria-label="专注结束后提醒休息"><input type="checkbox" checked><span></span></label>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label"><strong>休息结束后提醒下一轮</strong><small>不会自动开始专注</small></span>
+                <label class="toggle" aria-label="休息结束后提醒下一轮"><input type="checkbox" checked><span></span></label>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label"><strong>保留本次任务名称</strong><small>下一次继续时自动填入</small></span>
+                <label class="toggle" aria-label="保留本次任务名称"><input type="checkbox"><span></span></label>
+              </div>
+            </article>
+
+            <article class="settings-card wide">
+              <h2>本机提醒</h2>
+              <p class="settings-intro">本地版会在应用保持打开时检查结束时间并提醒。关闭应用后的服务器推送，会在接入自托管服务后启用。</p>
+              <div class="device-row">
+                <span class="device-glyph" aria-hidden="true">M</span>
+                <span><strong>这台 Mac</strong><small id="notificationDetail">正在检查浏览器通知权限…</small></span>
+                <span class="status-pill" id="notificationStatus">检查中</span>
+              </div>
+              <div style="padding-top:15px;border-top:1px solid var(--line)">
+                <button class="outline-button" id="testNotification" type="button">允许通知并发送测试</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <aside class="daily-panel" aria-label="今天的时间线">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow" id="todayPanelDate">Today</p>
+            <h2>今天的节奏</h2>
+          </div>
+          <span class="round-count" id="roundCount">0 轮</span>
+        </div>
+
+        <div class="timeline" id="timeline"></div>
+
+        <div class="panel-foot">
+          <span class="foot-number" id="todayFocusTotal">0:00</span>
+          <span class="foot-copy" id="todayFootCopy">今天还没有专注记录<br>从第一轮开始。</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="移动端主导航">
+    <button type="button" class="active" data-nav="focus">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.7M9 3h6M12 5.5V3"/></svg>
+      <span>计时</span>
+    </button>
+    <button type="button" data-nav="review">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7"/><path d="M3.5 19.5h17"/></svg>
+      <span>回顾</span>
+    </button>
+    <button type="button" data-nav="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="device-popover" id="devicePopover" aria-hidden="true" aria-label="本机提醒">
+    <div class="popover-head">
+      <h2>本机提醒</h2>
+      <button class="plain-close" id="closePopover" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="device-choice">
+      <span class="device-glyph" aria-hidden="true">M</span>
+      <span><strong>这台 Mac</strong><small id="popoverPermission">正在检查通知权限…</small></span>
+    </div>
+    <p class="popover-note">本地测试版会在熟时保持打开时检查结束时间并提醒。关闭应用后的可靠提醒需要下一步接入服务器推送。</p>
+    <div style="padding-top:14px">
+      <button class="outline-button" id="popoverEnableNotification" type="button">允许通知并发送测试</button>
+    </div>
+  </aside>
+
+  <dialog class="finish-dialog duration-dialog" id="durationDialog">
+    <div class="sheet-content">
+      <button class="dialog-close" id="closeDuration" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow" style="margin-bottom:5px;text-align:center">本轮时长</p>
+      <h2>给这一轮多一点时间。</h2>
+      <p>可以按 5 分钟增减，也可以直接输入。这里只调整当前这一轮。</p>
+      <div class="duration-editor">
+        <button id="dialogMinus" type="button" aria-label="减少 5 分钟">−</button>
+        <label class="duration-value-field">
+          <input id="durationInput" type="number" inputmode="numeric" min="5" max="180" step="1" value="25" aria-label="本轮时长，单位分钟">
+          <span>分钟</span>
+        </label>
+        <button id="dialogPlus" type="button" aria-label="增加 5 分钟">＋</button>
+      </div>
+      <div class="duration-presets" aria-label="常用时长">
+        <button class="duration-preset" type="button" data-preset="25">25 分钟</button>
+        <button class="duration-preset" type="button" data-preset="45">45 分钟</button>
+        <button class="duration-preset" type="button" data-preset="60">60 分钟</button>
+        <button class="duration-preset" type="button" data-preset="90">90 分钟</button>
+      </div>
+      <p class="duration-note" id="durationNote">这一轮尚未开始，将从完整的 25 分钟开始。</p>
+      <div class="sheet-actions">
+        <button class="sheet-secondary" id="cancelDuration" type="button">先不改</button>
+        <button class="sheet-primary" id="applyDuration" type="button">调整到 25 分钟</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="finish-dialog" id="finishDialog">
+    <div class="sheet-content">
+      <div class="sheet-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 12.5 10.2 16 17.5 8"/></svg>
+      </div>
+      <h2>这一轮，熟了。</h2>
+      <p id="finishCopy">你为“写产品方案”留出了完整的专注时间。</p>
+      <div class="sheet-actions">
+        <button class="sheet-secondary" id="closeFinish" type="button">先收下</button>
+        <button class="sheet-primary" id="startBreak" type="button">休息 5 分钟</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=4"></script>
+  <script type="text/plain" id="prototype-code">
+    const modeConfig = {
+      focus: { minutes: 25, label: "专注", roundVerb: "专注中" },
+      short: { minutes: 5, label: "短休", roundVerb: "休息中" },
+      long: { minutes: 15, label: "长休", roundVerb: "休息中" }
+    };
+
+    const state = {
+      mode: "focus",
+      duration: modeConfig.focus.minutes * 60,
+      remaining: 18 * 60 + 42,
+      running: true,
+      round: 4,
+      task: "写产品方案"
+    };
+
+    const clock = document.getElementById("tomatoClock");
+    const timeValue = document.getElementById("timeValue");
+    const roundLabel = document.getElementById("roundLabel");
+    const progressValue = document.getElementById("progressValue");
+    const seedLayer = document.getElementById("seedLayer");
+    const toggleButton = document.getElementById("toggleButton");
+    const toggleText = document.getElementById("toggleText");
+    const toggleIcon = document.getElementById("toggleIcon");
+    const taskInput = document.getElementById("taskInput");
+    const taskLine = document.getElementById("taskLine");
+    const timelineTask = document.getElementById("timelineTask");
+    const timelineRemaining = document.getElementById("timelineRemaining");
+    const timelineProgress = document.getElementById("timelineProgress");
+    const finishDialog = document.getElementById("finishDialog");
+    const finishCopy = document.getElementById("finishCopy");
+    const durationDialog = document.getElementById("durationDialog");
+    const durationInput = document.getElementById("durationInput");
+    const durationNote = document.getElementById("durationNote");
+    const applyDurationButton = document.getElementById("applyDuration");
+    const durationLabel = document.getElementById("durationLabel");
+    const durationMinus = document.getElementById("durationMinus");
+    const durationPlus = document.getElementById("durationPlus");
+    const devicePopover = document.getElementById("devicePopover");
+    const scrim = document.getElementById("scrim");
+    const deviceSummary = document.getElementById("deviceSummary");
+    const toast = document.getElementById("toast");
+    let pendingDurationMinutes = 25;
+
+    const center = 230;
+    const seedRadius = 194;
+    const progressRadius = 173;
+    const circumference = 2 * Math.PI * progressRadius;
+    progressValue.style.strokeDasharray = String(circumference);
+
+    function buildSeeds() {
+      for (let i = 0; i < 25; i += 1) {
+        const angle = (i / 25) * Math.PI * 2 - Math.PI / 2;
+        const x = center + seedRadius * Math.cos(angle);
+        const y = 255 + seedRadius * Math.sin(angle);
+        const rotation = (i / 25) * 360;
+        const seed = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        seed.setAttribute("class", "seed");
+        seed.setAttribute("cx", x.toFixed(2));
+        seed.setAttribute("cy", y.toFixed(2));
+        seed.setAttribute("rx", "4.7");
+        seed.setAttribute("ry", "9.2");
+        seed.setAttribute("transform", `rotate(${rotation.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})`);
+        seed.dataset.index = String(i);
+        seedLayer.appendChild(seed);
+      }
+    }
+
+    function formatTime(totalSeconds) {
+      const safe = Math.max(0, Math.ceil(totalSeconds));
+      const minutes = Math.floor(safe / 60);
+      const seconds = safe % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function renderTimer() {
+      const progress = Math.min(1, Math.max(0, (state.duration - state.remaining) / state.duration));
+      const shownTime = formatTime(state.remaining);
+      const filledSeeds = progress >= 1 ? 25 : Math.floor(progress * 25);
+      const activeSeed = progress > 0 && progress < 1 ? filledSeeds : -1;
+      const config = modeConfig[state.mode];
+
+      timeValue.textContent = shownTime;
+      timelineRemaining.textContent = shownTime;
+      const totalMinutes = Math.round(state.duration / 60);
+      durationLabel.textContent = `${totalMinutes} 分钟`;
+      durationMinus.disabled = totalMinutes <= 5;
+      durationPlus.disabled = totalMinutes >= 180;
+      const activeModeButton = document.querySelector(`.mode-button[data-mode="${state.mode}"] span`);
+      if (activeModeButton) activeModeButton.textContent = String(totalMinutes).padStart(2, "0");
+      clock.dataset.mode = state.mode;
+      progressValue.style.strokeDashoffset = String(circumference * (1 - progress));
+      timelineProgress.style.width = `${Math.max(4, progress * 100)}%`;
+
+      const runningCopy = state.running ? config.roundVerb : "已暂停";
+      const roundPart = state.mode === "focus" ? `第 ${state.round} 轮` : config.label;
+      roundLabel.textContent = `${roundPart} · ${runningCopy}`;
+      toggleText.textContent = state.running ? "暂停" : (progress === 0 ? "开始" : "继续");
+      toggleIcon.innerHTML = state.running
+        ? '<path d="M8 5v14M16 5v14"/>'
+        : '<path d="m9 6 9 6-9 6V6Z"/>';
+
+      [...seedLayer.children].forEach((seed, index) => {
+        seed.classList.toggle("done", index < filledSeeds);
+        seed.classList.toggle("now", index === activeSeed);
+      });
+
+      document.querySelector(".tomato-svg").setAttribute("aria-label", `剩余 ${shownTime}`);
+    }
+
+    function setMode(mode, customMinutes) {
+      const config = modeConfig[mode];
+      state.mode = mode;
+      state.duration = (customMinutes || config.minutes) * 60;
+      state.remaining = state.duration;
+      state.running = false;
+
+      document.querySelectorAll(".mode-button").forEach((button) => {
+        const active = button.dataset.mode === mode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+        button.querySelector("span").textContent = String(modeConfig[button.dataset.mode].minutes).padStart(2, "0");
+      });
+      renderTimer();
+    }
+
+    function getElapsedSeconds() {
+      return Math.max(0, state.duration - state.remaining);
+    }
+
+    function getMinimumAllowedMinutes() {
+      const elapsed = getElapsedSeconds();
+      return Math.max(5, Math.floor(elapsed / 60) + 1);
+    }
+
+    function adjustDuration(targetMinutes) {
+      const elapsed = getElapsedSeconds();
+      const minimum = getMinimumAllowedMinutes();
+      const target = Math.max(5, Math.min(180, Math.round(targetMinutes)));
+
+      if (target < minimum) {
+        showToast(`本轮已进行 ${formatTime(elapsed)}，最短只能设为 ${minimum} 分钟`);
+        return false;
+      }
+
+      const previousTotal = Math.round(state.duration / 60);
+      state.duration = target * 60;
+      state.remaining = Math.max(1, state.duration - elapsed);
+      renderTimer();
+
+      if (elapsed === 0) {
+        showToast(`本轮时长已设为 ${target} 分钟`);
+      } else if (target > previousTotal) {
+        showToast(`已延长到 ${target} 分钟，提醒时间已更新`);
+      } else {
+        showToast(`已调整为 ${target} 分钟，提醒时间已更新`);
+      }
+      return true;
+    }
+
+    function renderDurationDialog(syncInput = true) {
+      if (syncInput) durationInput.value = String(pendingDurationMinutes);
+      const elapsed = getElapsedSeconds();
+      const minimum = getMinimumAllowedMinutes();
+      const valid = pendingDurationMinutes >= minimum && pendingDurationMinutes <= 180;
+      const newRemaining = Math.max(1, pendingDurationMinutes * 60 - elapsed);
+      const finishTime = new Date(Date.now() + newRemaining * 1000)
+        .toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+      document.querySelectorAll(".duration-preset").forEach((button) => {
+        const preset = Number(button.dataset.preset);
+        button.classList.toggle("active", preset === pendingDurationMinutes);
+        button.disabled = preset < minimum;
+      });
+
+      if (elapsed === 0) {
+        durationNote.innerHTML = `这一轮尚未开始，将从完整的 <strong>${pendingDurationMinutes} 分钟</strong>开始。`;
+      } else if (valid) {
+        durationNote.innerHTML = `已经专注的 <strong>${formatTime(elapsed)}</strong> 会保留；提醒将改为 <strong>${finishTime}</strong>。`;
+      } else {
+        durationNote.innerHTML = `本轮已经专注 <strong>${formatTime(elapsed)}</strong>，不能缩短到 ${pendingDurationMinutes} 分钟；最低可设为 <strong>${minimum} 分钟</strong>。`;
+      }
+
+      applyDurationButton.disabled = !valid;
+      applyDurationButton.textContent = valid ? `调整到 ${pendingDurationMinutes} 分钟` : "当前时长不可用";
+    }
+
+    function openDurationDialog() {
+      pendingDurationMinutes = Math.round(state.duration / 60);
+      renderDurationDialog();
+      durationDialog.showModal();
+    }
+
+    toggleButton.addEventListener("click", () => {
+      if (state.remaining <= 0) {
+        state.remaining = state.duration;
+      }
+      state.running = !state.running;
+      renderTimer();
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      state.remaining = state.duration;
+      state.running = false;
+      renderTimer();
+      showToast("本轮已回到开始");
+    });
+
+    document.querySelectorAll(".mode-button").forEach((button) => {
+      button.addEventListener("click", () => setMode(button.dataset.mode));
+    });
+
+    durationMinus.addEventListener("click", () => {
+      adjustDuration(Math.round(state.duration / 60) - 5);
+    });
+
+    durationPlus.addEventListener("click", () => {
+      adjustDuration(Math.round(state.duration / 60) + 5);
+    });
+
+    document.getElementById("durationButton").addEventListener("click", openDurationDialog);
+    document.getElementById("closeDuration").addEventListener("click", () => durationDialog.close());
+    document.getElementById("cancelDuration").addEventListener("click", () => durationDialog.close());
+    document.getElementById("dialogMinus").addEventListener("click", () => {
+      pendingDurationMinutes = Math.max(5, pendingDurationMinutes - 5);
+      renderDurationDialog();
+    });
+    document.getElementById("dialogPlus").addEventListener("click", () => {
+      pendingDurationMinutes = Math.min(180, pendingDurationMinutes + 5);
+      renderDurationDialog();
+    });
+    document.querySelectorAll(".duration-preset").forEach((button) => {
+      button.addEventListener("click", () => {
+        pendingDurationMinutes = Number(button.dataset.preset);
+        renderDurationDialog();
+      });
+    });
+    durationInput.addEventListener("input", () => {
+      const value = Number(durationInput.value);
+      pendingDurationMinutes = Number.isFinite(value) ? Math.max(5, Math.min(180, Math.round(value))) : 5;
+      renderDurationDialog(false);
+    });
+    durationInput.addEventListener("blur", () => renderDurationDialog());
+    durationInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !applyDurationButton.disabled) {
+        event.preventDefault();
+        applyDurationButton.click();
+      }
+    });
+    applyDurationButton.addEventListener("click", () => {
+      if (adjustDuration(pendingDurationMinutes)) durationDialog.close();
+    });
+    durationDialog.addEventListener("click", (event) => {
+      if (event.target === durationDialog) durationDialog.close();
+    });
+
+    taskInput.addEventListener("input", () => {
+      const value = taskInput.value.trim();
+      state.task = value;
+      taskLine.textContent = value || "留一段时间给自己";
+      timelineTask.textContent = value || "这一轮专注";
+    });
+
+    setInterval(() => {
+      if (!state.running || state.remaining <= 0) return;
+      state.remaining -= 1;
+      if (state.remaining <= 0) {
+        state.remaining = 0;
+        state.running = false;
+        openFinishDialog(true);
+      }
+      renderTimer();
+    }, 1000);
+
+    function openFinishDialog(completed) {
+      const elapsedSeconds = completed ? state.duration : Math.max(0, state.duration - state.remaining);
+      const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
+      const task = state.task || "这件事";
+      finishCopy.textContent = completed
+        ? `你为“${task}”留出了完整的 ${elapsedMinutes} 分钟。`
+        : `你为“${task}”留出了 ${elapsedMinutes} 分钟。提前结束也算认真开始过。`;
+      finishDialog.showModal();
+    }
+
+    document.getElementById("finishButton").addEventListener("click", () => {
+      state.running = false;
+      renderTimer();
+      openFinishDialog(false);
+    });
+
+    document.getElementById("closeFinish").addEventListener("click", () => finishDialog.close());
+    document.getElementById("startBreak").addEventListener("click", () => {
+      finishDialog.close();
+      setMode("short");
+      state.running = true;
+      renderTimer();
+      showToast("休息提醒已布置");
+    });
+
+    finishDialog.addEventListener("click", (event) => {
+      if (event.target === finishDialog) finishDialog.close();
+    });
+
+    function closeDevicePopover() {
+      devicePopover.classList.remove("open");
+      devicePopover.setAttribute("aria-hidden", "true");
+      scrim.classList.remove("open");
+    }
+
+    document.getElementById("reminderButton").addEventListener("click", () => {
+      devicePopover.classList.add("open");
+      devicePopover.setAttribute("aria-hidden", "false");
+      scrim.classList.add("open");
+    });
+    document.getElementById("closePopover").addEventListener("click", closeDevicePopover);
+    scrim.addEventListener("click", closeDevicePopover);
+
+    devicePopover.querySelectorAll("input").forEach((checkbox) => {
+      checkbox.addEventListener("change", () => {
+        const selected = [...devicePopover.querySelectorAll("input:checked")].map((input) => input.value);
+        if (!selected.length) {
+          checkbox.checked = true;
+          showToast("至少保留一台提醒设备");
+          return;
+        }
+        deviceSummary.textContent = selected.length === 2 ? "Mac 与 iPhone" : selected[0];
+      });
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const page = button.dataset.nav;
+        document.body.dataset.page = page;
+        document.querySelectorAll(".view").forEach((view) => {
+          view.classList.toggle("active", view.classList.contains(`${page}-view`));
+        });
+        document.querySelectorAll("[data-nav]").forEach((navButton) => {
+          navButton.classList.toggle("active", navButton.dataset.nav === page);
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    });
+
+    const weekData = [
+      { day: "一", count: 2, total: 5 },
+      { day: "二", count: 3, total: 5 },
+      { day: "三", count: 2, total: 4 },
+      { day: "四", count: 3, total: 6 },
+      { day: "五", count: 2, total: 4 },
+      { day: "六", count: 0, total: 2 },
+      { day: "日", count: 3, total: 6, today: true }
+    ];
+
+    const weekGrid = document.getElementById("weekGrid");
+    weekData.forEach((item) => {
+      const column = document.createElement("div");
+      column.className = `day-column${item.today ? " today" : ""}`;
+      const stack = document.createElement("div");
+      stack.className = "seed-stack";
+      const visualCount = Math.max(item.total, item.count);
+      for (let i = 0; i < visualCount; i += 1) {
+        const seed = document.createElement("i");
+        seed.className = `week-seed${i < item.count ? " full" : i < item.total ? " projected" : ""}`;
+        stack.appendChild(seed);
+      }
+      column.appendChild(stack);
+      const day = document.createElement("strong");
+      day.textContent = item.today ? "今天" : `周${item.day}`;
+      const count = document.createElement("small");
+      count.textContent = `${item.count} 轮`;
+      column.append(day, count);
+      weekGrid.appendChild(column);
+    });
+
+    const durationSettings = { focus: 25, short: 5, long: 15 };
+    document.querySelectorAll("[data-step]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const [kind, amount] = button.dataset.step.split(":");
+        const limits = kind === "focus" ? [10, 60] : [1, 30];
+        durationSettings[kind] = Math.min(limits[1], Math.max(limits[0], durationSettings[kind] + Number(amount)));
+        document.getElementById(`${kind}Minutes`).textContent = `${durationSettings[kind]} 分`;
+        modeConfig[kind].minutes = durationSettings[kind];
+        if (state.mode === kind && !state.running && state.remaining === state.duration) {
+          state.duration = durationSettings[kind] * 60;
+          state.remaining = state.duration;
+          renderTimer();
+        }
+      });
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("testNotification").addEventListener("click", () => {
+      showToast("测试提醒已交给系统通知中心");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeDevicePopover();
+      }
+      if (event.code === "Space" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && finishDialog.open === false && durationDialog.open === false) {
+        event.preventDefault();
+        toggleButton.click();
+      }
+    });
+
+    const mobilePreview = window.matchMedia("(max-width: 760px)").matches;
+    devicePopover.querySelectorAll("input").forEach((input) => {
+      input.checked = input.value === (mobilePreview ? "iPhone" : "MacBook Air");
+    });
+    deviceSummary.textContent = mobilePreview ? "这台 iPhone" : "MacBook Air";
+
+    buildSeeds();
+    renderTimer();
+  </script>
+</body>
+</html>
