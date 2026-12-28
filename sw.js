@@ -1,9 +1,9 @@
-const CACHE_NAME = "shushi-task-v9";
+const CACHE_NAME = "shushi-task-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.js?v=6",
-  "./task-ui.css?v=4",
+  "./task-ui.css?v=7",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

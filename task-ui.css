@@ -1351,6 +1351,354 @@ body.preview-mode > .toast {
   font-weight: 700;
 }
 
+/* Selected direction: C / Contemporary Studio · Tomato theme */
+
+body.preview-mode {
+  --mist: #f4efe8;
+  --paper: #fffdf8;
+  --ink: #382522;
+  --ink-soft: #786965;
+  --tomato: #d5533f;
+  --tomato-deep: #ad3e31;
+  --leaf: #667f70;
+  --leaf-pale: #d7e2d9;
+  --yolk: #e7bb5d;
+  --line: rgba(56, 37, 34, 0.13);
+  --shadow: 0 16px 42px rgba(83, 48, 38, 0.09);
+  background-color: var(--mist);
+  background-image: radial-gradient(rgba(83, 48, 38, 0.075) 0.7px, transparent 0.8px);
+}
+
+#taskPreviewApp {
+  --task-red: #d5533f;
+  --task-blue: #5d83ad;
+  --task-gold: #d3a044;
+  --task-plum: #95698d;
+  --task-sage: #718f79;
+  --task-teal: #4f8f8d;
+  --task-olive: #8b936d;
+}
+
+body.preview-mode .pv-rail {
+  background: rgba(255, 253, 248, 0.64);
+}
+
+body.preview-mode .pv-rail-btn {
+  border-radius: 13px;
+  color: #98857f;
+}
+
+body.preview-mode .pv-rail-btn.active {
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 9px 20px rgba(213, 83, 63, 0.24);
+}
+
+body.preview-mode .pv-mobile-nav {
+  border-radius: 21px;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 14px 36px rgba(72, 43, 36, 0.17);
+}
+
+body.preview-mode .pv-mobile-nav button {
+  border-radius: 13px;
+}
+
+body.preview-mode .pv-mobile-nav button.active {
+  color: #fff;
+  background: var(--tomato);
+}
+
+body.preview-mode .pv-timer-stage .mode-switch {
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: #e9ddd7;
+  box-shadow: none;
+}
+
+body.preview-mode .pv-timer-stage .mode-button {
+  border-radius: 9px;
+  color: var(--ink-soft);
+}
+
+body.preview-mode .pv-timer-stage .mode-button.active {
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 4px 10px rgba(133, 53, 40, 0.17);
+}
+
+body.preview-mode .pv-timer-zone .tomato-clock {
+  filter: drop-shadow(0 24px 26px rgba(117, 57, 43, 0.2));
+}
+
+body.preview-mode .pv-task-current {
+  border-color: rgba(56, 37, 34, 0.1);
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.9);
+  box-shadow: 0 13px 32px rgba(83, 48, 38, 0.085);
+  backdrop-filter: blur(12px);
+}
+
+body.preview-mode .pv-change-task {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  background: transparent;
+}
+
+body.preview-mode .pv-change-task:hover {
+  color: var(--tomato-deep);
+  background: rgba(213, 83, 63, 0.085);
+}
+
+body.preview-mode .pv-timer-stage .duration-control {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.preview-mode .pv-timer-stage .duration-step,
+body.preview-mode .pv-timer-stage .duration-current {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink-soft);
+  background: rgba(255, 253, 248, 0.8);
+  box-shadow: 0 5px 14px rgba(83, 48, 38, 0.055);
+}
+
+body.preview-mode .pv-timer-stage .duration-step {
+  width: 38px;
+  font-size: 18px;
+}
+
+body.preview-mode .pv-timer-stage .duration-step:hover:not(:disabled) {
+  color: #fff;
+  background: var(--tomato);
+}
+
+body.preview-mode .pv-timer-stage .duration-current {
+  padding: 0 12px;
+}
+
+body.preview-mode .pv-timer-stage .duration-current strong {
+  color: var(--ink);
+}
+
+body.preview-mode .pv-timer-stage .controls {
+  gap: 9px;
+  margin-top: 9px;
+}
+
+body.preview-mode .pv-timer-stage .primary-control {
+  min-width: 150px;
+  height: 46px;
+  padding: 0 25px;
+  border-radius: 13px;
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 10px 22px rgba(133, 53, 40, 0.22);
+  font-size: 12px;
+}
+
+body.preview-mode .pv-timer-stage .primary-control:hover {
+  background: var(--tomato-deep);
+  box-shadow: 0 12px 25px rgba(133, 53, 40, 0.26);
+}
+
+body.preview-mode .pv-timer-stage .icon-button {
+  width: 42px;
+  height: 42px;
+  border-color: var(--line);
+  border-radius: 11px;
+  color: var(--ink-soft);
+  background: rgba(255, 253, 248, 0.68);
+  box-shadow: 0 5px 14px rgba(83, 48, 38, 0.045);
+}
+
+body.preview-mode .pv-timer-stage .icon-button:hover {
+  color: var(--tomato-deep);
+  background: rgba(255, 253, 248, 0.94);
+}
+
+body.preview-mode .pv-timer-stage .reminder-button {
+  height: 36px;
+  margin-top: 13px;
+  padding: 0 12px;
+  border-color: rgba(56, 37, 34, 0.12);
+  border-radius: 11px;
+  color: var(--ink-soft);
+  background: rgba(255, 253, 248, 0.55);
+}
+
+body.preview-mode .pv-context-panel,
+body.preview-mode .pv-task-add,
+body.preview-mode .pv-task-column,
+body.preview-mode .pv-completed-list,
+body.preview-mode .pv-chart-card,
+body.preview-mode .pv-rank-card {
+  border-color: rgba(56, 37, 34, 0.1);
+  border-radius: 22px;
+  background: rgba(255, 253, 248, 0.9);
+  box-shadow: var(--shadow);
+}
+
+body.preview-mode .pv-context-section h2,
+body.preview-mode .pv-column-head h2,
+body.preview-mode .pv-chart-head h2,
+body.preview-mode .pv-rank-card h2 {
+  color: var(--ink);
+}
+
+body.preview-mode .pv-metric,
+body.preview-mode .pv-day-detail div {
+  background: #f6ece7;
+}
+
+body.preview-mode .pv-timeline-card {
+  background: rgba(112, 83, 75, 0.055);
+}
+
+body.preview-mode .pv-timeline-row.current .pv-timeline-card {
+  background: color-mix(in srgb, var(--task-color) 7%, var(--paper));
+}
+
+body.preview-mode .pv-type-switch {
+  background: #ebe0da;
+}
+
+body.preview-mode .pv-type-switch button {
+  border-radius: 8px;
+  color: var(--ink-soft);
+}
+
+body.preview-mode .pv-type-switch button.active {
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 4px 10px rgba(133, 53, 40, 0.16);
+}
+
+body.preview-mode .pv-add-button {
+  border-radius: 12px;
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 8px 18px rgba(133, 53, 40, 0.17);
+}
+
+body.preview-mode .pv-add-button:hover {
+  background: var(--tomato-deep);
+}
+
+body.preview-mode .pv-status-tabs button {
+  border-radius: 11px;
+}
+
+body.preview-mode .pv-status-tabs button.active {
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 5px 13px rgba(133, 53, 40, 0.16);
+}
+
+body.preview-mode .pv-filter-pill {
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.42);
+}
+
+body.preview-mode .pv-filter-pill.active {
+  border-color: rgba(213, 83, 63, 0.52);
+  color: var(--tomato-deep);
+  background: rgba(213, 83, 63, 0.09);
+}
+
+body.preview-mode .pv-period-tabs {
+  border-color: rgba(56, 37, 34, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.7);
+  padding: 4px;
+}
+
+body.preview-mode .pv-period-tab {
+  border-radius: 10px;
+  color: var(--ink-soft);
+  background: transparent;
+}
+
+body.preview-mode .pv-period-tab.active {
+  color: #fff;
+  background: var(--tomato);
+  box-shadow: 0 5px 13px rgba(133, 53, 40, 0.17);
+}
+
+body.preview-mode .pv-type-chip.long {
+  color: var(--tomato-deep);
+  background: rgba(213, 83, 63, 0.115);
+}
+
+body.preview-mode .pv-type-chip.short {
+  color: #835f24;
+  background: rgba(211, 160, 68, 0.18);
+}
+
+body.preview-mode .pv-column-count {
+  color: #fff;
+  background: var(--tomato);
+}
+
+body.preview-mode .pv-task-column.short .pv-column-count {
+  color: #624716;
+  background: var(--yolk);
+}
+
+body.preview-mode .pv-task-modal,
+body.preview-mode .pv-device-popover {
+  border-color: rgba(56, 37, 34, 0.1);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 30px 90px rgba(64, 38, 31, 0.24);
+}
+
+body.preview-mode .pv-search {
+  border-color: rgba(56, 37, 34, 0.13);
+  border-radius: 12px;
+  background: #f5efea;
+}
+
+body.preview-mode .pv-task-choice {
+  border-color: rgba(56, 37, 34, 0.11);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.62);
+}
+
+body.preview-mode .pv-task-choice:hover {
+  border-color: color-mix(in srgb, var(--task-color) 38%, var(--line));
+  background: color-mix(in srgb, var(--task-color) 5%, var(--paper));
+}
+
+body.preview-mode .pv-task-choice.selected {
+  border-color: var(--task-color);
+  background: color-mix(in srgb, var(--task-color) 7%, var(--paper));
+}
+
+body.preview-mode .pv-preview-toast {
+  border-radius: 13px;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 0 15px 34px rgba(56, 37, 34, 0.23);
+}
+
+body.preview-mode .pv-preview-toast button {
+  padding: 5px 9px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--tomato);
+}
+
 .pv-mobile-nav {
   display: none;
 }
@@ -1431,11 +1779,12 @@ body.preview-mode > .toast {
   }
 
   .pv-current-copy strong {
-    display: -webkit-box;
-    white-space: normal;
-    text-wrap: balance;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    display: block;
+    overflow: hidden;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -webkit-line-clamp: unset;
   }
 
   .pv-change-task {
