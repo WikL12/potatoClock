@@ -176,7 +176,7 @@ async function handleStatic(request, response, url) {
 
     const extension = extname(filePath).toLowerCase();
     const fileName = filePath.split("/").pop();
-    const noCache = [".html", ".js", ".mjs", ".webmanifest"].includes(extension) || fileName === "sw.js";
+    const noCache = [".css", ".html", ".js", ".mjs", ".webmanifest"].includes(extension) || fileName === "sw.js";
     response.writeHead(200, {
       "Content-Type": contentTypes[extension] || "application/octet-stream",
       "Cache-Control": noCache ? "no-cache" : "public, max-age=3600",

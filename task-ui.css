@@ -160,15 +160,40 @@ body.preview-mode > .toast {
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 1.18;
+  text-wrap: balance;
 }
 
 .pv-page-head > p {
-  max-width: 420px;
+  max-width: 450px;
   margin: 0 0 4px;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.7;
   text-align: right;
+  text-wrap: balance;
+}
+
+.pv-nowrap {
+  white-space: nowrap;
+}
+
+.pv-sentence {
+  display: inline-block;
+}
+
+#taskPreviewApp .pv-change-task,
+#taskPreviewApp .pv-type-switch button,
+#taskPreviewApp .pv-add-button,
+#taskPreviewApp .pv-status-tabs button,
+#taskPreviewApp .pv-filter-pill,
+#taskPreviewApp .pv-period-tab,
+#taskPreviewApp .pv-preview-toast button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .pv-kicker {
@@ -218,6 +243,11 @@ body.preview-mode > .toast {
   min-width: 255px;
 }
 
+.pv-timer-zone .task-line {
+  width: auto;
+  max-width: 70%;
+}
+
 .pv-task-current {
   display: grid;
   width: min(100%, 460px);
@@ -261,6 +291,7 @@ body.preview-mode > .toast {
   overflow: hidden;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -676,15 +707,22 @@ body.preview-mode > .toast {
 
 .pv-task-title-row {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-wrap: nowrap;
   gap: 7px;
 }
 
 .pv-task-title-row strong {
+  min-width: 0;
+  flex: 1;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.45;
+}
+
+.pv-task-title-row .pv-type-chip {
+  flex: 0 0 auto;
+  margin-top: 1px;
 }
 
 .pv-task-meta {
@@ -702,6 +740,9 @@ body.preview-mode > .toast {
 }
 
 .pv-task-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
   border: 0;
@@ -711,6 +752,7 @@ body.preview-mode > .toast {
   cursor: pointer;
   font-size: 17px;
   line-height: 1;
+  padding: 0 0 2px;
 }
 
 .pv-task-more:hover {
@@ -1027,15 +1069,17 @@ body.preview-mode > .toast {
 
 .pv-rank-title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
 }
 
 .pv-rank-title-row strong {
+  display: -webkit-box;
   overflow: hidden;
   font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .pv-rank-bar {
@@ -1219,11 +1263,12 @@ body.preview-mode > .toast {
 }
 
 .pv-choice-copy strong {
-  display: block;
+  display: -webkit-box;
   overflow: hidden;
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .pv-choice-copy small {
@@ -1345,12 +1390,15 @@ body.preview-mode > .toast {
   }
 
   .pv-page-head h1 {
-    font-size: 31px;
+    font-size: 30px;
+    line-height: 1.16;
+    text-wrap: balance;
   }
 
   .pv-page-head > p {
     margin-top: 10px;
     text-align: left;
+    text-wrap: balance;
   }
 
   .pv-timer-stage {
@@ -1382,6 +1430,14 @@ body.preview-mode > .toast {
     display: none;
   }
 
+  .pv-current-copy strong {
+    display: -webkit-box;
+    white-space: normal;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   .pv-change-task {
     height: 31px;
     padding: 0 10px;
@@ -1395,6 +1451,12 @@ body.preview-mode > .toast {
   .pv-task-add {
     grid-template-columns: 1fr auto;
     padding-left: 14px;
+  }
+
+  .pv-task-add .pv-type-switch,
+  .pv-chooser-create .pv-type-switch {
+    width: max-content;
+    justify-self: start;
   }
 
   .pv-task-add input {
@@ -1421,6 +1483,10 @@ body.preview-mode > .toast {
     border-radius: 23px;
   }
 
+  .pv-task-title-row strong {
+    text-wrap: pretty;
+  }
+
   .pv-review-toolbar {
     align-items: flex-start;
     flex-direction: column;
@@ -1445,6 +1511,10 @@ body.preview-mode > .toast {
 
   .pv-chart-head {
     padding: 0 5px;
+  }
+
+  .pv-chart-area {
+    min-height: 292px;
   }
 
   .pv-column-chart {

@@ -162,9 +162,9 @@
             <header class="pv-page-head">
               <div>
                 <p class="pv-kicker" id="pvDateKicker">今天 · 准备开始</p>
-                <h1>把这一段时间，交给一件具体的事。</h1>
+                <h1><span class="pv-nowrap">把这一段时间，</span><span class="pv-nowrap">交给一件具体的事。</span></h1>
               </div>
-              <p>每次专注只推进一个任务。到了时间就休息，任务是否完成始终由你自己决定。</p>
+              <p><span class="pv-sentence">每次专注只推进一个任务。</span><span class="pv-sentence">到点就休息，完成与否由你自己决定。</span></p>
             </header>
 
             <div class="pv-timer-layout">
@@ -260,9 +260,9 @@
             <header class="pv-page-head">
               <div>
                 <p class="pv-kicker">Tasks · 你的任务田</p>
-                <h1>有些事今天做完，有些事慢慢做成。</h1>
+                <h1><span class="pv-nowrap">有些事今天做完，</span><span class="pv-nowrap">有些事慢慢做成。</span></h1>
               </div>
-              <p>短期任务适合收尾具体事项，长期任务用来承接持续投入。只有你会勾选“完成”。</p>
+              <p><span class="pv-sentence">短期任务用于收尾，长期任务承接持续投入。</span><span class="pv-sentence">是否完成始终由你决定。</span></p>
             </header>
 
             <form class="pv-task-add" id="pvTaskForm">
@@ -295,9 +295,9 @@
             <header class="pv-page-head">
               <div>
                 <p class="pv-kicker">Review · 时间去向</p>
-                <h1>时间去了哪里，一眼就知道。</h1>
+                <h1><span class="pv-nowrap">时间去了哪里，</span><span class="pv-nowrap">一眼就知道。</span></h1>
               </div>
-              <p>每一段颜色都对应一项任务。无论任务是否已经完成，它曾经投入的时间都会保留下来。</p>
+              <p><span class="pv-sentence">每一段颜色都对应一项任务。</span><span class="pv-sentence">无论是否完成，投入过的时间都会保留。</span></p>
             </header>
 
             <div class="pv-review-toolbar">
