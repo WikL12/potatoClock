@@ -883,11 +883,10 @@
     }
     const metrics = taskMetrics(task.id);
     $id("pvTaskSummary").innerHTML = `
-      <p class="pv-kicker">Current task</p>
       <h2>正在推进</h2>
       <div class="pv-task-summary-title">
         ${seedMarkup(task.color)}
-        <span><strong>${escapeHtml(task.title)}</strong><small>${typeLabel(task.type)}任务 · 归属于你的手动目标</small></span>
+        <span><strong title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</strong></span>
       </div>
       <div class="pv-metrics">
         <div class="pv-metric"><strong>${formatDuration(metrics.totalMin)}</strong><span>累计投入</span></div>

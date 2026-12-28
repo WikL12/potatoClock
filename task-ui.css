@@ -349,7 +349,7 @@ body.preview-mode > .toast {
 .pv-context-panel {
   align-self: stretch;
   margin-top: 2px;
-  padding: 23px 22px 20px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: rgba(255, 250, 240, 0.82);
@@ -357,18 +357,17 @@ body.preview-mode > .toast {
 }
 
 .pv-context-section {
-  padding-bottom: 19px;
+  padding: 23px 22px;
   border-bottom: 1px solid var(--line);
 }
 
 .pv-context-section + .pv-context-section {
-  padding-top: 19px;
-  padding-bottom: 0;
+  padding: 23px 22px;
   border-bottom: 0;
 }
 
 .pv-context-section h2 {
-  margin: 0 0 15px;
+  margin: 0 0 16px;
   font-family: var(--display);
   font-size: 23px;
   letter-spacing: -0.03em;
@@ -376,16 +375,34 @@ body.preview-mode > .toast {
 
 .pv-task-summary-title {
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  margin-bottom: 17px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.pv-task-summary-title > span:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.pv-task-summary-title .pv-task-seed {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: none;
+  transform: none;
 }
 
 .pv-task-summary-title strong {
   display: block;
-  font-family: var(--display);
-  font-size: 20px;
-  line-height: 1.35;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pv-task-summary-title small {
@@ -398,29 +415,30 @@ body.preview-mode > .toast {
 .pv-metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 8px;
 }
 
 .pv-metric {
-  padding: 11px 8px 10px;
-  border-radius: 15px;
+  padding: 12px 7px;
+  border-radius: 13px;
   background: rgba(68, 119, 100, 0.07);
   text-align: center;
 }
 
 .pv-metric strong {
   display: block;
-  font-family: var(--number);
-  font-size: 17px;
+  font-family: "SFMono-Regular", "Menlo", monospace;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .pv-metric span {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 8px;
 }
 
 .pv-timeline {
